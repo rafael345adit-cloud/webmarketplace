@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Tebak Angka | Rafael</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px 36px;
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .game-container h1 {
+            color: #fff;
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+
+        .game-container h1 span {
+            color: #f7c948;
+        }
+
+        .game-container .subtitle {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* Status */
+        .status-box {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .status-box .guess-range {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        .status-box .guess-range strong {
+            color: #fff;
+        }
+
+        .status-box .message {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+            margin-top: 8px;
+            min-height: 36px;
+        }
+
+        .status-box .message.hint-low {
+            color: #4fc3f7;
+        }
+
+        .status-box .message.hint-high {
+            color: #ff8a80;
+        }
+
+        .status-box .message.hint-correct {
+            color: #81c784;
+            animation: pop 0.5s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Counter */
+        .counter {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .counter .item {
+            text-align: center;
+        }
+
+        .counter .item .number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .counter .item .label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Input */
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #f7c948;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(247, 201, 72, 0.15);
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .input-group button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #f7c948, #f5a623);
+            border: none;
+            border-radius: 12px;
+            color: #1a1a2e;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .input-group button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(247, 201, 72, 0.3);
+        }
+
+        .input-group button:active {
+            transform: translateY(0);
+        }
+
+        .input-group button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* History */
+        .history {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .history .history-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .history .history-numbers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .history .history-numbers .badge {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 4px 12px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .history .history-numbers .badge.low {
+            border-left: 3px solid #4fc3f7;
+        }
+
+        .history .history-numbers .badge.high {
+            border-left: 3px solid #ff8a80;
+        }
+
+        .history .history-numbers .badge.correct {
+            background: rgba(129, 199, 132, 0.2);
+            color: #81c784;
+            border-left: 3px solid #81c784;
+        }
+
+        /* Reset */
+        .btn-reset {
+            margin-top: 16px;
+            padding: 10px 24px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-reset:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 28px 20px;
+            }
+            .input-group {
+                flex-direction: column;
+            }
+            .input-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🎯 <span>Tebak</span> Angka</h1>
+        <p class="subtitle">Tebak angka antara 1 sampai 100</p>
+
+        <div class="status-box">
+            <div class="guess-range">
+                🔢 <strong id="rangeMin">1</strong> — <strong id="rangeMax">100</strong>
+            </div>
+            <div class="message" id="message">Masukkan tebakanmu!</div>
+        </div>
+
+        <div class="counter">
+            <div class="item">
+                <div class="number" id="attempts">0</div>
+                <div class="label">Percobaan</div>
+            </div>
+            <div class="item">
+                <div class="number" id="bestScore">-</div>
+                <div class="label">Best Score</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <input type="number" id="guessInput" placeholder="?" min="1" max="100" autofocus>
+            <button id="guessBtn">Tebak!</button>
+        </div>
+
+        <div class="history">
+            <div class="history-label">📜 Riwayat Tebakan</div>
+            <div class="history-numbers" id="historyContainer"></div>
+        </div>
+
+        <button class="btn-reset" id="resetBtn">🔄 Mulai Ulang</button>
+    </div>
+
+    <script>
+        // --- Game State ---
+        let secretNumber = Math.floor(Math.random() * 100) + 1;
+        let attempts = 0;
+        let bestScore = localStorage.getItem('tebakAngkaBest') || null;
+        let history = [];
+        let gameOver = false;
+
+        // --- DOM Elements ---
+        const messageEl = document.getElementById('message');
+        const rangeMinEl = document.getElementById('rangeMin');
+        const rangeMaxEl = document.getElementById('rangeMax');
+        const attemptsEl = document.getElementById('attempts');
+        const bestScoreEl = document.getElementById('bestScore');
+        const guessInput = document.getElementById('guessInput');
+        const guessBtn = document.getElementById('guessBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const historyContainer = document.getElementById('historyContainer');
+
+        // --- Update UI ---
+        function updateUI() {
+            attemptsEl.textContent = attempts;
+
+            if (bestScore) {
+                bestScoreEl.textContent = bestScore;
+            } else {
+                bestScoreEl.textContent = '-';
+            }
+
+            // Update history
+            historyContainer.innerHTML = '';
+            history.forEach(item => {
+                const badge = document.createElement('span');
+                badge.className = `badge ${item.status}`;
+                badge.textContent = item.value;
+                historyContainer.appendChild(badge);
+            });
+
+            // Scroll history ke kanan
+            historyContainer.scrollTop = historyContainer.scrollHeight;
+        }
+
+        // --- Set Message ---
+        function setMessage(text, type = '') {
+            messageEl.textContent = text;
+            messageEl.className = 'message';
+            if (type) {
+                messageEl.classList.add(`hint-${type}`);
+            }
+        }
+
+        // --- Handle Guess ---
+        function handleGuess() {
+            if (gameOver) {
+                setMessage('Game sudah selesai! Klik "Mulai Ulang"', '');
+                return;
+            }
+
+            const rawValue = guessInput.value.trim();
+            if (rawValue === '') {
+                setMessage('Masukkan angka dulu!', '');
+                return;
+            }
+
+            const guess = Number(rawValue);
+            if (isNaN(guess) || !Number.isInteger(guess)) {
+                setMessage('Harus angka bulat!', '');
+                guessInput.value = '';
+                return;
+            }
+
+            if (guess < 1 || guess > 100) {
+                setMessage('Angka harus antara 1-100!', '');
+                guessInput.value = '';
+                return;
+            }
+
+            // Valid guess
+            attempts++;
+            history.push({ value: guess, status: '' });
+
+            if (guess === secretNumber) {
+                // WIN!
+                setMessage(`🎉 Benar! Angkanya ${secretNumber}!`, 'correct');
+                gameOver = true;
+                guessBtn.disabled = true;
+                guessInput.disabled = true;
+
+                // Update best score
+                if (bestScore === null || attempts < parseInt(bestScore)) {
+                    bestScore = attempts;
+                    localStorage.setItem('tebakAngkaBest', bestScore);
+                    setMessage(`🎉 Benar! Best score baru: ${attempts} percobaan!`, 'correct');
+                }
+
+                // Tandai history
+                history[history.length - 1].status = 'correct';
+
+            } else if (guess < secretNumber) {
+                setMessage(`📈 Terlalu rendah! Coba lebih besar.`, 'low');
+                history[history.length - 1].status = 'low';
+            } else {
+                setMessage(`📉 Terlalu tinggi! Coba lebih kecil.`, 'high');
+                history[history.length - 1].status = 'high';
+            }
+
+            // Update range (opsional: kasih hint range)
+            if (guess < secretNumber && guess > parseInt(rangeMinEl.textContent)) {
+                rangeMinEl.textContent = guess + 1;
+            }
+            if (guess > secretNumber && guess < parseInt(rangeMaxEl.textContent)) {
+                rangeMaxEl.textContent = guess - 1;
+            }
+
+            guessInput.value = '';
+            guessInput.focus();
+            updateUI();
+        }
+
+        // --- Reset Game ---
+        function resetGame() {
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            history = [];
+            gameOver = false;
+            guessBtn.disabled = false;
+            guessInput.disabled = false;
+            rangeMinEl.textContent = '1';
+            rangeMaxEl.textContent = '100';
+            setMessage('Game baru! Coba tebak angka 1-100', '');
+            guessInput.value = '';
+            guessInput.focus();
+            updateUI();
+        }
+
+        // --- Event Listeners ---
+        guessBtn.addEventListener('click', handleGuess);
+
+        guessInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleGuess();
+            }
+        });
+
+        resetBtn.addEventListener('click', resetGame);
+
+        // --- Init ---
+        resetGame();
+    </script>
+
+</body>
+</html>

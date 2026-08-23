@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Rafael</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            padding: 20px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px 32px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-header .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 28px;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(79, 195, 247, 0.2);
+        }
+
+        .login-header h1 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .login-header h1 span {
+            color: #4fc3f7;
+        }
+
+        .login-header p {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .form-group input:focus {
+            border-color: #4fc3f7;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(79, 195, 247, 0.12);
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .form-options label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .form-options label input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #4fc3f7;
+            cursor: pointer;
+        }
+
+        .form-options a {
+            color: #4fc3f7;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.3s;
+        }
+
+        .form-options a:hover {
+            color: #81d4fa;
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(79, 195, 247, 0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login.register-btn {
+            background: linear-gradient(135deg, #81c784, #388e3c);
+        }
+
+        .btn-login.register-btn:hover {
+            box-shadow: 0 8px 24px rgba(129, 199, 132, 0.3);
+        }
+
+        .toggle-mode {
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .toggle-mode span {
+            color: rgba(255,255,255,0.3);
+            font-size: 13px;
+        }
+
+        .toggle-mode a {
+            color: #4fc3f7;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toggle-mode a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            display: none;
+            background: rgba(255, 82, 82, 0.12);
+            border: 1px solid rgba(255, 82, 82, 0.25);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: #ff8a80;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .alert.show {
+            display: block;
+            animation: shake 0.4s ease;
+        }
+
+        .alert.success {
+            background: rgba(76, 175, 80, 0.12);
+            border-color: rgba(76, 175, 80, 0.25);
+            color: #81c784;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .mode-badge {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Rafael</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            padding: 20px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px 32px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-header .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 28px;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(79, 195, 247, 0.2);
+        }
+
+        .login-header h1 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .login-header h1 span {
+            color: #4fc3f7;
+        }
+
+        .login-header p {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .form-group input:focus {
+            border-color: #4fc3f7;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(79, 195, 247, 0.12);
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .form-options label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .form-options label input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #4fc3f7;
+            cursor: pointer;
+        }
+
+        .form-options a {
+            color: #4fc3f7;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.3s;
+        }
+
+        .form-options a:hover {
+            color: #81d4fa;
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4fc3f7, #0288d1);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(79, 195, 247, 0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login.register-btn {
+            background: linear-gradient(135deg, #81c784, #388e3c);
+        }
+
+        .btn-login.register-btn:hover {
+            box-shadow: 0 8px 24px rgba(129, 199, 132, 0.3);
+        }
+
+        .toggle-mode {
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .toggle-mode span {
+            color: rgba(255,255,255,0.3);
+            font-size: 13px;
+        }
+
+        .toggle-mode a {
+            color: #4fc3f7;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toggle-mode a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            display: none;
+            background: rgba(255, 82, 82, 0.12);
+            border: 1px solid rgba(255, 82, 82, 0.25);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: #ff8a80;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .alert.show {
+            display: block;
+            animation: shake 0.4s ease;
+        }
+
+        .alert.success {
+            background: rgba(76, 175, 80, 0.12);
+            border-color: rgba(76, 175, 80, 0.25);
+            color: #81c784;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .mode-badge {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .mode-badge.login-mode {
+            background: rgba(79, 195, 247, 0.15);
+            color: #4fc3f7;
+            border: 1px solid rgba(79, 195, 247, 0.2);
+        }
+
+        .mode-badge.register-mode {
+            background: rgba(129, 199, 132, 0.15);
+            color: #81c784;
+            border: 1px solid rgba(129, 199, 132, 0.2);
+        }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .footer-link a {
+            color: rgba(255,255,255,0.2);
+            font-size: 12px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-link a:hover {
+            color: rgba(255,255,255,0.4);
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .login-container { padding: 24px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-header">
+            <div class="avatar" id="avatarIcon">👤</div>
+            <span class="mode-badge login-mode" id="modeBadge">🔐 MASUK</span>
+            <h1 id="formTitle">Selamat Datang<span>!</span></h1>
+            <p id="formSubtitle">Masuk ke akunmu</p>
+        </div>
+
+        <div class="alert" id="alertMessage"></div>
+
+        <form id="loginForm" onsubmit="return handleLogin(event)">
+            <div id="registerFields" class="hidden">
+                <div class="form-group">
+                    <label for="regUsername">Username</label>
+                    <input type="text" id="regUsername" placeholder="Pilih username unik">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" placeholder="Email aktif kamu">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="username" id="usernameLabel">Username</label>
+                <input type="text" id="username" placeholder="Masukkan username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" id="passwordLabel">Password</label>
+                <input type="password" id="password" placeholder="Masukkan password" required>
+            </div>
+
+            <div id="registerFields2" class="hidden">
+                <div class="form-group">
+                    <label for="confirmPassword">Konfirmasi Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Ulangi password">
+                </div>
+            </div>
+
+            <div class="form-options" id="formOptions">
+                <label>
+                    <input type="checkbox" id="rememberMe"> Ingat saya
+                </label>
+                <a href="#" id="forgotLink">Lupa password?</a>
+            </div>
+
+            <button type="submit" class="btn-login" id="submitBtn">Masuk</button>
+        </form>
+
+        <div class="toggle-mode">
+            <span id="toggleText">Belum punya akun? </span>
+            <a id="toggleLink" onclick="toggleMode()">Daftar sekarang</a>
+        </div>
+
+        <div class="footer-link">
+            <a href="#" onclick="window.location.href='marketplace.html'">🛒 Marketplace</a>
+        </div>
+    </div>
+
+    <script>
+        let isRegisterMode = false;
+
+        function toggleMode() {
+            isRegisterMode = !isRegisterMode;
+
+            const title = document.getElementById('formTitle');
+            const subtitle = document.getElementById('formSubtitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const toggleText = document.getElementById('toggleText');
+            const toggleLink = document.getElementById('toggleLink');
+            const forgotLink = document.getElementById('forgotLink');
+            const modeBadge = document.getElementById('modeBadge');
+            const avatarIcon = document.getElementById('avatarIcon');
+            const formOptions = document.getElementById('formOptions');
+
+            const regFields1 = document.getElementById('registerFields');
+            const regFields2 = document.getElementById('registerFields2');
+            const usernameLabel = document.getElementById('usernameLabel');
+            const passwordLabel = document.getElementById('passwordLabel');
+
+            if (isRegisterMode) {
+                title.innerHTML = 'Daftar Akun<span>!</span>';
+                subtitle.textContent = 'Buat akun baru untuk mulai bermain';
+                submitBtn.textContent = '📝 Daftar';
+                submitBtn.className = 'btn-login register-btn';
+                toggleText.textContent = 'Sudah punya akun? ';
+                toggleLink.textContent = 'Masuk';
+                forgotLink.style.display = 'none';
+                formOptions.style.display = 'none';
+                modeBadge.textContent = '📝 DAFTAR';
+                modeBadge.className = 'mode-badge register-mode';
+                avatarIcon.textContent = '✍️';
+
+                regFields1.classList.remove('hidden');
+                regFields2.classList.remove('hidden');
+                document.getElementById('regUsername').required = true;
+                document.getElementById('regEmail').required = true;
+                document.getElementById('confirmPassword').required = true;
+
+                usernameLabel.textContent = 'Username (untuk login)';
+                passwordLabel.textContent = 'Password (minimal 6 karakter)';
+            } else {
+                title.innerHTML = 'Selamat Datang<span>!</span>';
+                subtitle.textContent = 'Masuk ke akunmu';
+                submitBtn.textContent = '🔐 Masuk';
+                submitBtn.className = 'btn-login';
+                toggleText.textContent = 'Belum punya akun? ';
+                toggleLink.textContent = 'Daftar sekarang';
+                forgotLink.style.display = 'inline';
+                formOptions.style.display = 'flex';
+                modeBadge.textContent = '🔐 MASUK';
+                modeBadge.className = 'mode-badge login-mode';
+                avatarIcon.textContent = '👤';
+
+                regFields1.classList.add('hidden');
+                regFields2.classList.add('hidden');
+                document.getElementById('regUsername').required = false;
+                document.getElementById('regEmail').required = false;
+                document.getElementById('confirmPassword').required = false;
+
+                usernameLabel.textContent = 'Username';
+                passwordLabel.textContent = 'Password';
+            }
+
+            const alertBox = document.getElementById('alertMessage');
+            alertBox.classList.remove('show', 'success');
+            alertBox.textContent = '';
+            document.getElementById('password').value = '';
+            document.getElementById('confirmPassword').value = '';
+        }
+
+        function showAlert(message, isSuccess = false) {
+            const alertBox = document.getElementById('alertMessage');
+            alertBox.textContent = message;
+            alertBox.className = 'alert show' + (isSuccess ? ' success' : '');
+        }
+
+        function getUsers() {
+            try {
+                return JSON.parse(localStorage.getItem('rafael_users')) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('rafael_users', JSON.stringify(users));
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            // --- REGISTER ---
+            if (isRegisterMode) {
+                const regUsername = document.getElementById('regUsername').value.trim();
+                const regEmail = document.getElementById('regEmail').value.trim();
+                const confirmPass = document.getElementById('confirmPassword').value.trim();
+
+                if (!regUsername || !regEmail || !username || !password || !confirmPass) {
+                    showAlert('⚠️ Semua field harus diisi!');
+                    return false;
+                }
+
+                if (username !== regUsername) {
+                    showAlert('⚠️ Username tidak sama!');
+                    return false;
+                }
+
+                if (password !== confirmPass) {
+                    showAlert('⚠️ Password tidak cocok!');
+                    return false;
+                }
+
+                if (password.length < 6) {
+                    showAlert('⚠️ Password minimal 6 karakter!');
+                    return false;
+                }
+
+                const users = getUsers();
+                if (users[username]) {
+                    showAlert('⚠️ Username "' + username + '" sudah terdaftar!');
+                    return false;
+                }
+
+                users[username] = {
+                    password: password,
+                    email: regEmail,
+                    registeredAt: new Date().toISOString()
+                };
+                saveUsers(users);
+
+                // ✅ LANGSUNG LOGIN OTOMATIS + redirect ke catur.html
+                localStorage.setItem('rafael_session', JSON.stringify({
+                    username: username,
+                    loginTime: new Date().toISOString()
+                }));
+
+                showAlert('✅ Pendaftaran berhasil! Login otomatis...', true);
+
+                setTimeout(() => {
+                    window.location.href = 'catur.html?user=' + encodeURIComponent(username);
+                }, 1000);
+
+                return false;
+            }
+
+            // --- LOGIN ---
+            if (!username || !password) {
+                showAlert('⚠️ Username dan password harus diisi!');
+                return false;
+            }
+
+            const users = getUsers();
+            const user = users[username];
+
+            if (!user) {
+                showAlert('⚠️ Username tidak ditemukan!');
+                document.getElementById('password').value = '';
+                document.getElementById('password').focus();
+                return false;
+            }
+
+            if (user.password !== password) {
+                showAlert('⚠️ Password salah!');
+                document.getElementById('password').value = '';
+                document.getElementById('password').focus();
+                return false;
+            }
+
+            showAlert('✅ Login berhasil! Selamat datang, ' + username + '!', true);
+
+            localStorage.setItem('rafael_session', JSON.stringify({
+                username: username,
+                loginTime: new Date().toISOString()
+            }));
+
+            setTimeout(() => {
+                window.location.href = 'catur.html?user=' + encodeURIComponent(username);
+            }, 1000);
+
+            return false;
+        }
+
+        function checkSession() {
+            try {
+                const session = JSON.parse(localStorage.getItem('rafael_session'));
+                if (session && session.username) {
+                    document.getElementById('username').value = session.username;
+                }
+            } catch {}
+        }
+
+        checkSession();
+
+        document.getElementById('password').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        });
+
+        document.getElementById('confirmPassword').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+
+</body>
+</html>

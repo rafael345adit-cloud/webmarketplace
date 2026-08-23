@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌲 Survive The Wild</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #1a1a2e;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            max-width: 1100px;
+            width: 100%;
+            background: #16213e;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px 16px 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .navbar .brand {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .navbar .brand span {
+            color: #4fc3f7;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .navbar .nav-links a {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.5);
+        }
+
+        .navbar .nav-links a:hover {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            border-color: rgba(255,255,255,0.12);
+        }
+
+        .navbar .nav-links a.active {
+            background: #4fc3f7;
+            color: #1a1a2e;
+            border-color: #4fc3f7;
+        }
+
+        .navbar .nav-links a.active:hover {
+            background: #81d4fa;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-item .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .status-item .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        .status-item .value.danger { color: #ff5252; }
+        .status-item .value.warning { color: #ffb74d; }
+        .status-item .value.good { color: #81c784; }
+
+        /* Main Area */
+        .main-area {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-area {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Log Area */
+        .log-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 16px;
+            min-height: 280px;
+            max-height: 360px;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .log-area::-webkit-scrollbar { width: 4px; }
+        .log-area::-webkit-scrollbar-thumb { background: #4fc3f7; border-radius: 4px; }
+
+        .log-entry {
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .log-entry .time {
+            color: rgba(255,255,255,0.2);
+            font-size: 10px;
+            margin-right: 8px;
+        }
+
+        .log-entry.event-good { color: #81c784; }
+        .log-entry.event-bad { color: #ff8a80; }
+        .log-entry.event-info { color: #4fc3f7; }
+
+        /* Action Panel */
+        .action-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .action-panel .panel-title {
+            color: rgba(255,255,255,0.3);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .action-grid button {
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .action-grid button:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        .action-grid button:active { transform: translateY(0); }
+
+        .action-grid button.primary {
+            background: #4fc3f7;
+            border-color: #4fc3f7;
+            color: #1a1a2e;
+        }
+        .action-grid button.primary:hover { background: #81d4fa; border-color: #81d4fa; }
+
+        .action-grid button.danger {
+            border-color: #ff5252;
+            color: #ff5252;
+        }
+        .action-grid button.danger:hover { background: rgba(255,82,82,0.1); }
+
+        .action-grid button.success {
+            border-color: #81c784;
+            color: #81c784;
+        }
+        .action-grid button.success:hover { background: rgba(129,199,132,0.1); }
+
+        /* Inventory */
+        .inventory-area {
+            margin-top: 10px;
+        }
+
+        .inventory-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 8px;
+            min-height: 40px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .inv-item {
+            background: rgba(255,255,255,0.06);
+            padding: 3px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            border: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .inv-item .count {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 0 6px;
+            font-size: 10px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .inv-item .use-btn {
+            background: none;
+            border: none;
+            color: #4fc3f7;
+            cursor: pointer;
+            font-size: 11px;
+            padding: 0 3px;
+        }
+
+        .inv-item .use-btn:hover { color: #81d4fa; }
+
+        /* Crafting */
+        .crafting-area {
+            margin-top: 8px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 12px;
+            padding: 10px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .craft-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .craft-btn {
+            padding: 5px 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            color: rgba(255,255,255,0.4);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .craft-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .craft-btn.available { border-color: #81c784; color: #81c784; }
+        .craft-btn.available:hover { background: rgba(129,199,132,0.1); }
+
+        /* Time Indicator */
+        .time-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            justify-content: center;
+        }
+
+        .time-indicator .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .time-indicator .dot.day {
+            background: #fdd835;
+            box-shadow: 0 0 20px rgba(253, 216, 53, 0.3);
+        }
+
+        .time-indicator .dot.night {
+            background: #1a237e;
+            box-shadow: 0 0 20px rgba(26, 35, 126, 0.3);
+        }
+
+        .time-indicator .time-label {
+            color: rgba(255,255,255,0.5);
+            font-size: 13px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .game-wrapper { padding: 12px; }
+            .navbar .brand { font-size: 15px; }
+            .navbar .nav-links a { font-size: 11px; padding: 4px 12px; }
+            .status-bar { grid-template-columns: repeat(3, 1fr); padding: 10px; gap: 6px; }
+            .status-item .value { font-size: 15px; }
+            .action-grid { grid-template-columns: 1fr 1fr; }
+            .inv-item { font-size: 11px; padding: 2px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper" id="app">
+        <!-- ===== NAVBAR ===== -->
+        <nav class="navbar">
+            <div class="brand">🎮 <span>Rafael</span>Games</div>
+            <div class="nav-links">
+                <a href="#" onclick="window.location.href='survive_with_menu.html'" class="active">🌲 Survive</a>
+                <a href="#" onclick="window.location.href='game.html'">🎯 Tebak Angka</a>
+                <a href="#" onclick="window.location.href='login.html'">🔐 Login</a>
+                <a href="#" onclick="window.location.href='marketplace.html'">🛒 Marketplace</a>
+            </div>
+        </nav>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="label">❤️ HP</div>
+                <div class="value" id="hpValue">100</div>
+            </div>
+            <div class="status-item">
+                <div class="label">🍖 Makanan</div>
+                <div class="value" id="foodValue">80</div>
+            </div>
+            <div class="status-item">
+                <div class="label">💧 Air</div>
+                <div class="value" id="waterValue">80</div>
+            </div>
+            <div class="status-item">
+                <div class="label">🌡️ Suhu</div>
+                <div class="value" id="tempValue">25°C</div>
+            </div>
+            <div class="status-item">
+                <div class="label">🏕️ Hari</div>
+                <div class="value" id="dayValue">1</div>
+            </div>
+        </div>
+
+        <!-- Main -->
+        <div class="main-area">
+            <!-- Log -->
+            <div class="log-area" id="logArea">
+                <div class="log-entry event-info"><span class="time">[START]</span> Selamat datang di hutan belantara. Bertahan hidup!</div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="action-panel">
+                <div class="panel-title">⚡ Aksi</div>
+                <div class="action-grid">
+                    <button class="primary" id="btnExplore">🌿 Jelajah</button>
+                    <button class="primary" id="btnHunt">🏹 Berburu</button>
+                    <button id="btnRest">🛌 Istirahat</button>
+                    <button id="btnBuild">🪵 Bangun Shelter</button>
+                </div>
+
+                <!-- Inventory -->
+                <div class="inventory-area">
+                    <div class="panel-title">🎒 Inventory</div>
+                    <div class="inventory-grid" id="inventoryGrid">
+                        <span style="color:rgba(255,255,255,0.2); font-size:12px;">Kosong</span>
+                    </div>
+                </div>
+
+                <!-- Crafting -->
+                <div class="crafting-area">
+                    <div class="panel-title">🔨 Crafting</div>
+                    <div class="craft-grid" id="craftGrid">
+                        <button class="craft-btn" data-craft="fire">🔥 Api</button>
+                        <button class="craft-btn" data-craft="spear">🗡️ Tombak</button>
+                        <button class="craft-btn" data-craft="water_filter">💧 Filter Air</button>
+                    </div>
+                </div>
+
+                <!-- Time Indicator -->
+                <div class="time-indicator">
+                    <span class="dot day" id="timeDot"></span>
+                    <span class="time-label" id="timeLabel">☀️ Siang</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // SURVIVE THE WILD — Game Engine (dengan menu)
+        // ============================================================
+
+        const state = {
+            hp: 100,
+            maxHp: 100,
+            food: 80,
+            maxFood: 100,
+            water: 80,
+            maxWater: 100,
+            temperature: 25,
+            day: 1,
+            time: 'day',
+            shelter: false,
+            inventory: {
+                wood: 0,
+                stone: 0,
+                meat: 0,
+                berries: 0,
+                water_clean: 0,
+                spear: 0,
+                fire: false,
+            },
+            log: [],
+            gameOver: false,
+            tickTimer: null,
+            _tickCounter: 0,
+        };
+
+        const $ = id => document.getElementById(id);
+        const hpEl = $('hpValue');
+        const foodEl = $('foodValue');
+        const waterEl = $('waterValue');
+        const tempEl = $('tempValue');
+        const dayEl = $('dayValue');
+        const logArea = $('logArea');
+        const inventoryGrid = $('inventoryGrid');
+        const craftGrid = $('craftGrid');
+        const timeDot = $('timeDot');
+        const timeLabel = $('timeLabel');
+
+        function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+        function random(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        function addLog(message, type = 'info') {
+            const time = `[${String(state.day).padStart(2,'0')}:${state.time}]`;
+            state.log.push({ time, message, type });
+            const entry = document.createElement('div');
+            entry.className = `log-entry event-${type}`;
+            entry.innerHTML = `<span class="time">${time}</span> ${message}`;
+            logArea.appendChild(entry);
+            logArea.scrollTop = logArea.scrollHeight;
+            if (logArea.children.length > 50) logArea.removeChild(logArea.children[0]);
+        }
+
+        function updateUI() {
+            hpEl.textContent = state.hp;
+            hpEl.className = 'value ' + (state.hp < 30 ? 'danger' : state.hp < 60 ? 'warning' : 'good');
+
+            foodEl.textContent = state.food;
+            foodEl.className = 'value ' + (state.food < 30 ? 'danger' : state.food < 60 ? 'warning' : 'good');
+
+            waterEl.textContent = state.water;
+            waterEl.className = 'value ' + (state.water < 30 ? 'danger' : state.water < 60 ? 'warning' : 'good');
+
+            tempEl.textContent = Math.round(state.temperature) + '°C';
+            tempEl.className = 'value ' + (state.temperature < 5 || state.temperature > 40 ? 'danger' : state.temperature < 15 || state.temperature > 32 ? 'warning' : 'good');
+
+            dayEl.textContent = state.day;
+
+            timeDot.className = 'dot ' + state.time;
+            timeLabel.textContent = state.time === 'day' ? '☀️ Siang' : '🌙 Malam';
+
+            // Inventory
+            inventoryGrid.innerHTML = '';
+            const items = Object.entries(state.inventory).filter(([k, v]) => v > 0);
+            if (items.length === 0) {
+                inventoryGrid.innerHTML = '<span style="color:rgba(255,255,255,0.2); font-size:12px;">Kosong</span>';
+            } else {
+                items.forEach(([key, value]) => {
+                    const div = document.createElement('div');
+                    div.className = 'inv-item';
+                    const label = {
+                        wood: '🪵 Kayu',
+                        stone: '🪨 Batu',
+                        meat: '🥩 Daging',
+                        berries: '🫐 Berry',
+                        water_clean: '💧 Air Bersih',
+                        spear: '🗡️ Tombak',
+                        fire: '🔥 Api',
+                    }[key] || key;
+                    div.innerHTML = `${label} <span class="count">${value}</span>`;
+                    if (key === 'meat' || key === 'berries' || key === 'water_clean') {
+                        const useBtn = document.createElement('button');
+                        useBtn.className = 'use-btn';
+                        useBtn.textContent = 'Gunakan';
+                        useBtn.onclick = () => useItem(key);
+                        div.appendChild(useBtn);
+                    }
+                    inventoryGrid.appendChild(div);
+                });
+            }
+
+            // Crafting
+            document.querySelectorAll('.craft-btn').forEach(btn => {
+                const craft = btn.dataset.craft;
+                const available = canCraft(craft);
+                btn.classList.toggle('available', available);
+                btn.disabled = !available;
+            });
+        }
+
+        function useItem(key) {
+            if (state.gameOver || state.inventory[key] <= 0) return;
+            state.inventory[key]--;
+            if (key === 'meat') {
+                state.food = clamp(state.food + 20, 0, state.maxFood);
+                addLog('🍖 Memakan daging. +20 makanan', 'good');
+            } else if (key === 'berries') {
+                state.food = clamp(state.food + 10, 0, state.maxFood);
+                state.water = clamp(state.water + 5, 0, state.maxWater);
+                addLog('🫐 Memakan berry. +10 makanan, +5 air', 'good');
+            } else if (key === 'water_clean') {
+                state.water = clamp(state.water + 30, 0, state.maxWater);
+                addLog('💧 Minum air bersih. +30 air', 'good');
+            }
+            updateUI();
+        }
+
+        function canCraft(craft) {
+            const inv = state.inventory;
+            switch(craft) {
+                case 'fire': return inv.wood >= 3 && inv.stone >= 1 && !inv.fire;
+                case 'spear': return inv.wood >= 2 && inv.stone >= 1;
+                case 'water_filter': return inv.wood >= 2 && inv.stone >= 1;
+                default: return false;
+            }
+        }
+
+        function doCraft(craft) {
+            if (state.gameOver) return;
+            const inv = state.inventory;
+            switch(craft) {
+                case 'fire':
+                    if (inv.wood >= 3 && inv.stone >= 1 && !inv.fire) {
+                        inv.wood -= 3; inv.stone -= 1; inv.fire = true;
+                        addLog('🔥 Membuat api unggun! Suhu lebih hangat.', 'good');
+                        state.temperature = clamp(state.temperature + 5, -10, 50);
+                    }
+                    break;
+                case 'spear':
+                    if (inv.wood >= 2 && inv.stone >= 1) {
+                        inv.wood -= 2; inv.stone -= 1;
+                        inv.spear = (inv.spear || 0) + 1;
+                        addLog('🗡️ Membuat tombak! Berburu lebih efektif.', 'good');
+                    }
+                    break;
+                case 'water_filter':
+                    if (inv.wood >= 2 && inv.stone >= 1) {
+                        inv.wood -= 2; inv.stone -= 1;
+                        inv.water_clean = (inv.water_clean || 0) + 2;
+                        addLog('💧 Membuat filter air. +2 air bersih.', 'good');
+                    }
+                    break;
+            }
+            updateUI();
+        }
+
+        // --- ACTIONS ---
+        function actionExplore() {
+            if (state.gameOver) return;
+            const event = random(1, 100);
+            if (event <= 40) {
+                const wood = random(1, 4), stone = random(0, 2);
+                state.inventory.wood = (state.inventory.wood || 0) + wood;
+                state.inventory.stone = (state.inventory.stone || 0) + stone;
+                addLog(`🌿 Menemukan ${wood} kayu dan ${stone} batu.`, 'good');
+            } else if (event <= 60) {
+                const berries = random(1, 3);
+                state.inventory.berries = (state.inventory.berries || 0) + berries;
+                addLog(`🫐 Menemukan ${berries} berry.`, 'good');
+            } else if (event <= 75) {
+                const water = random(1, 2);
+                state.inventory.water_clean = (state.inventory.water_clean || 0) + water;
+                addLog(`💧 Menemukan ${water} air bersih.`, 'good');
+            } else if (event <= 90) {
+                const dmg = random(5, 20);
+                state.hp = clamp(state.hp - dmg, 0, state.maxHp);
+                addLog(`🐻 Diserang hewan liar! -${dmg} HP.`, 'bad');
+                if (state.hp <= 0) { gameOver('kematian'); return; }
+            } else {
+                addLog('🌿 Tidak menemukan apa-apa.', 'info');
+            }
+            state.food = clamp(state.food - 3, 0, state.maxFood);
+            state.water = clamp(state.water - 2, 0, state.maxWater);
+            updateUI();
+            if (state.food <= 0 || state.water <= 0) checkVitals();
+        }
+
+        function actionHunt() {
+            if (state.gameOver) return;
+            const hasSpear = (state.inventory.spear || 0) > 0;
+            const success = random(1, 100) <= (hasSpear ? 70 : 40);
+            if (success) {
+                const meat = hasSpear ? random(2, 5) : random(1, 3);
+                state.inventory.meat = (state.inventory.meat || 0) + meat;
+                addLog(`🏹 Berhasil berburu! Mendapat ${meat} daging.`, 'good');
+            } else {
+                const dmg = random(3, 15);
+                state.hp = clamp(state.hp - dmg, 0, state.maxHp);
+                addLog(`🏹 Gagal berburu! Terluka -${dmg} HP.`, 'bad');
+                if (state.hp <= 0) { gameOver('kematian'); return; }
+            }
+            state.food = clamp(state.food - 5, 0, state.maxFood);
+            state.water = clamp(state.water - 4, 0, state.maxWater);
+            updateUI();
+            if (state.food <= 0 || state.water <= 0) checkVitals();
+        }
+
+        function actionRest() {
+            if (state.gameOver) return;
+            const heal = random(10, 30);
+            state.hp = clamp(state.hp + heal, 0, state.maxHp);
+            state.food = clamp(state.food - 5, 0, state.maxFood);
+            state.water = clamp(state.water - 4, 0, state.maxWater);
+            addLog(`🛌 Istirahat. +${heal} HP.`, 'good');
+            updateUI();
+            if (state.food <= 0 || state.water <= 0) checkVitals();
+        }
+
+        function actionBuild() {
+            if (state.gameOver) return;
+            if (state.inventory.wood >= 5 && state.inventory.stone >= 3) {
+                state.inventory.wood -= 5; state.inventory.stone -= 3;
+                state.shelter = true;
+                addLog('🪵 Membangun shelter! Perlindungan dari cuaca ekstrem.', 'good');
+            } else {
+                addLog('🪵 Butuh 5 kayu dan 3 batu untuk membuat shelter.', 'info');
+            }
+            updateUI();
+        }
+
+        function checkVitals() {
+            if (state.gameOver) return;
+            if (state.food <= 0) { state.hp = clamp(state.hp - 5, 0, state.maxHp); addLog('🍖 Kelaparan! -5 HP.', 'bad'); }
+            if (state.water <= 0) { state.hp = clamp(state.hp - 5, 0, state.maxHp); addLog('💧 Kehausan! -5 HP.', 'bad'); }
+            if (state.hp <= 0) gameOver('kematian');
+            updateUI();
+        }
+
+        function updateTemperature() {
+            if (state.gameOver) return;
+            const baseTemp = state.time === 'day' ? 25 : 10;
+            const randomShift = random(-3, 3);
+            let temp = baseTemp + randomShift;
+            if (state.inventory.fire) temp += 5;
+            if (state.shelter) temp += 3;
+            state.temperature = clamp(temp, -10, 50);
+
+            if (state.temperature < 0) {
+                state.hp = clamp(state.hp - 2, 0, state.maxHp);
+                addLog('❄️ Terlalu dingin! -2 HP.', 'bad');
+            } else if (state.temperature > 45) {
+                state.hp = clamp(state.hp - 2, 0, state.maxHp);
+                addLog('🔥 Terlalu panas! -2 HP.', 'bad');
+            }
+            if (state.hp <= 0) gameOver('kematian');
+            updateUI();
+        }
+
+        function advanceTime() {
+            if (state.gameOver) return;
+            if (state.time === 'day') {
+                state.time = 'night';
+                addLog('🌙 Malam tiba. Hati-hati!', 'info');
+            } else {
+                state.time = 'day';
+                state.day++;
+                addLog(`☀️ Hari ke-${state.day} dimulai.`, 'info');
+                if (random(1, 100) <= 25) {
+                    addLog('🌧️ Hujan deras! Kehilangan 5 makanan.', 'bad');
+                    state.food = clamp(state.food - 5, 0, state.maxFood);
+                }
+            }
+            state.food = clamp(state.food - 4, 0, state.maxFood);
+            state.water = clamp(state.water - 3, 0, state.maxWater);
+            updateTemperature();
+            checkVitals();
+            updateUI();
+            if (state.food <= 0 || state.water <= 0 || state.hp <= 0) {
+                if (state.hp <= 0) gameOver('kematian');
+            }
+        }
+
+        function gameOver(reason) {
+            if (state.gameOver) return;
+            state.gameOver = true;
+            if (state.tickTimer) { clearInterval(state.tickTimer); state.tickTimer = null; }
+            addLog(`💀 GAME OVER — Kamu mati karena ${reason}. Bertahan hingga hari ke-${state.day}.`, 'bad');
+            document.querySelectorAll('.action-grid button, .craft-btn, .use-btn').forEach(el => el.disabled = true);
+        }
+
+        function tick() {
+            if (state.gameOver) return;
+            state._tickCounter++;
+            if (state._tickCounter >= 5) {
+                state._tickCounter = 0;
+                advanceTime();
+            }
+            if (state._tickCounter % 2 === 0) {
+                state.food = clamp(state.food - 1, 0, state.maxFood);
+                state.water = clamp(state.water - 1, 0, state.maxWater);
+                checkVitals();
+                updateUI();
+            }
+        }
+
+        // --- INIT ---
+        function init() {
+            $('btnExplore').addEventListener('click', actionExplore);
+            $('btnHunt').addEventListener('click', actionHunt);
+            $('btnRest').addEventListener('click', actionRest);
+            $('btnBuild').addEventListener('click', actionBuild);
+
+            document.querySelectorAll('.craft-btn').forEach(btn => {
+                btn.addEventListener('click', () => doCraft(btn.dataset.craft));
+            });
+
+            state._tickCounter = 0;
+            state.tickTimer = setInterval(tick, 3000);
+            addLog('🌲 Game dimulai! Bertahanlah.', 'info');
+            updateUI();
+        }
+
+        init();
+    </script>
+
+</body>
+</html>
